@@ -8,9 +8,12 @@
 data/products.json   каталог: ціни, характеристики, тексти моделей
 data/site.json       дані бізнесу: телефон, пошта, адреса, реквізити, домен, форма, Google Ads
 tools/build.mjs      генерує ВСІ сторінки сайту з даних у папку site/
+tools/ads.mjs        генерує кампанію Google Ads з тих самих даних (marketing/google-ads.md і .csv)
+tools/indexnow.mjs   після викладання повідомляє Bing та інші пошуковики про всі сторінки
 site/assets/app.css  дизайн-система (правила — у DESIGN.md)
 site/assets/app.js   меню, вибір моделі, калькулятор, форма, конверсії Google Ads
 site/                готовий сайт — саме цю папку викладають на хостинг
+marketing/ZAPUSK.md  покроковий запуск: індексація в Google і заявки
 ```
 
 Після будь-якої зміни в `data/` або `tools/build.mjs` запустіть:
@@ -31,14 +34,15 @@ node tools/build.mjs
 
 | Поле | Що вписати | Навіщо |
 |---|---|---|
-| `domain` | `https://ваш-домен.com.ua` | canonical, sitemap.xml, фід Merchant Center |
 | `legalName`, `legalCode`, `legalAddress` | ФОП або ТОВ, РНОКПП/ЄДРПОУ, юридична адреса | рядок «Продавець» у підвалі, оферта, повернення: цього вимагають закон про е-комерцію та Google Ads |
 | `googleAdsId` | `AW-XXXXXXXXX` | тег Google Ads |
-| `googleAdsLeadLabel`, `googleAdsCallLabel` | мітки конверсій «Заявка» і «Дзвінок» | облік конверсій |
+| `googleAdsLeadLabel`, `googleAdsCallLabel` | мітки конверсій «Заявка з сайту» і «Контакт: дзвінок або месенджер» | облік конверсій |
 | `ga4Id` | `G-XXXXXXX` (необов’язково) | Google Analytics 4 |
-| `googleSiteVerification` | код із Search Console | підтвердження сайту |
+| `googleSiteVerification` | список кодів HTML-тегу: Search Console, Merchant Center | підтвердження сайту |
+| `bingSiteVerification` | код `msvalidate.01` (не потрібен, якщо імпортувати сайт у Bing із Search Console) | Bing Webmaster Tools |
 
-Кліки по телефону й месенджерах і відправлені заявки рахуються як події в Google Ads / GA4.
+Домен (`https://dizel-rezerv.com`) і ключ IndexNow (`indexNowKey`) уже вписані. Заявки рахуються як конверсія
+«Заявка з сайту», натискання на телефон чи месенджер — як «Контакт: дзвінок або месенджер».
 
 ## Заявки з форми: FormSubmit → kosa.shop2023@gmail.com
 
@@ -61,9 +65,10 @@ FormSubmit працює лише зі сторінок, відкритих на 
 
 ## 2. Розміщення
 
-Будь-який статичний хостинг з HTTPS. Найпростіше — **Cloudflare Pages** або **Netlify**:
-папка публікації `site`, команда збірки `node tools/build.mjs` (або збирайте локально).
-`site/_headers` додає заголовки безпеки й кешування, `site/404.html` — сторінка помилки.
+Сайт розміщено на **Hostinger** (dizel-rezerv.com): Claude викладає вміст папки `site/` архівом через конектор
+Hostinger, чистить кеш і запускає `node tools/indexnow.mjs`. `site/.htaccess` веде на HTTPS без www, віддає
+сторінку 404, заголовки безпеки й кешування. Для іншого статичного хостингу (Cloudflare Pages, Netlify) папка
+публікації та сама — `site`, а `site/_headers` задає ті самі заголовки.
 
 ## 3. Чек-лист Google Ads
 
@@ -80,15 +85,11 @@ FormSubmit працює лише зі сторінок, відкритих на 
 - Schema.org: Store, Product з Offer, доставкою й політикою повернення, FAQPage, BreadcrumbList.
 - `merchant-feed.xml` для Google Merchant Center (з’являється після заповнення `domain`).
 
-Що зробити вам:
-
-1. Вписати `domain`, перезібрати сайт, підключити домен з HTTPS і активувати форму FormSubmit (див. вище).
-2. Пройти верифікацію рекламодавця в Google Ads — дані ФОП мають збігатися з тими, що на сайті.
-3. Додати сайт у Google Search Console та надіслати `sitemap.xml`.
-4. У Merchant Center додати фід `https://ваш-домен/merchant-feed.xml`, доставку 0 ₴ по Україні
-   і політику повернення (`/harantiia-ta-povernennia/`).
-5. В оголошеннях використовувати ті самі факти, що на сайті: ціни, «доставка 0 ₴», «запуск і навчання
-   на місці», «гарантія 12 місяців», «оплата на рахунок без ПДВ або готівкою».
+Що зробити вам — покроково в [`marketing/ZAPUSK.md`](marketing/ZAPUSK.md): активувати форму, Search Console,
+Bing, акаунт Google Ads із двома конверсіями, профіль компанії в Google, Merchant Center. Готова кампанія з
+ключовими словами, мінус-словами й оголошеннями лежить у [`marketing/google-ads.md`](marketing/google-ads.md)
+(для Google Ads Editor — `marketing/google-ads.csv`). Її генерує `node tools/ads.mjs` з тих самих даних, тож ціни
+в рекламі збігаються із сайтом.
 
 ## Фото
 

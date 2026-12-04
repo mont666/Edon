@@ -83,7 +83,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&di
 const headHtml = ({ pre, path, title, description, ld, ogImage, robots, ogType }) => {
   const extra = [];
   if (domain) extra.push(`<link rel="canonical" href="${domain}/${path}">`, `<meta property="og:url" content="${domain}/${path}">`);
-  if (cfg.googleSiteVerification) extra.push(`<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">`);
+  // Search Console and Merchant Center each give their own code: googleSiteVerification takes one or a list
+  for (const code of [].concat(cfg.googleSiteVerification || []).filter(Boolean)) extra.push(`<meta name="google-site-verification" content="${esc(code)}">`);
+  if (cfg.bingSiteVerification) extra.push(`<meta name="msvalidate.01" content="${esc(cfg.bingSiteVerification)}">`);
   const og = ogImage ? (domain ? `${domain}/${ogImage}` : pre + ogImage) : (domain ? `${domain}/share.jpg` : `${pre}share.jpg`);
   return `<!doctype html>
 <html lang="uk">
@@ -696,6 +698,11 @@ writePage({ path: '404-page', contact: false, robots: 'noindex, follow', title: 
 const pages = ['', ...byPower.map(p => `generatory/${p.slug}/`), 'dostavka-i-oplata/', 'harantiia-ta-povernennia/', 'oferta/', 'konfidentsiinist/', 'kontakty/'];
 writeFileSync(join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /404-page/\n\nUser-agent: AdsBot-Google\nAllow: /\n\nUser-agent: AdsBot-Google-Mobile\nAllow: /\n${domain ? `\nSitemap: ${domain}/sitemap.xml\n` : ''}`);
 for (const f of ['sitemap.xml', 'merchant-feed.xml']) if (!domain && existsSync(join(SITE, f))) rmSync(join(SITE, f));
+// IndexNow (Bing and other engines): the key file proves the host is ours; tools/indexnow.mjs submits the URLs
+if (cfg.indexNowKey) {
+  if (!/^[A-Za-z0-9-]{8,128}$/.test(cfg.indexNowKey)) throw new Error('indexNowKey: 8–128 letters, digits or dashes');
+  writeFileSync(join(SITE, `${cfg.indexNowKey}.txt`), cfg.indexNowKey);
+}
 if (domain) {
   writeFileSync(join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${domain}/${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   const x = s => esc(s).replace(/'/g, '&apos;');

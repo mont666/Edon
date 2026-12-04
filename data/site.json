@@ -18,7 +18,6 @@
   "legalCode": "",
   "legalAddress": "",
   "payment": [
-    "vat",
     "novat",
     "cash"
   ],
@@ -28,5 +27,7 @@
   "googleAdsLeadLabel": "",
   "googleAdsCallLabel": "",
   "ga4Id": "",
-  "googleSiteVerification": ""
+  "googleSiteVerification": [],
+  "bingSiteVerification": "",
+  "indexNowKey": "f70b32437d8a0111bbd8fff939855f87"
 }

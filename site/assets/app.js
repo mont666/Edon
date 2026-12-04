@@ -306,9 +306,11 @@ $$('form[data-order-form]').forEach(form => {
 });
 
 // ---------------------------------------------------------------- calls and messengers count as contacts
+// Both are one Google Ads conversion ("contact"): many buyers here write in Viber or Telegram instead of calling.
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="tel:"], a[data-msg]');
   if (!a) return;
-  if (a.href.startsWith('tel:')) { conversion(ads && ads.call); gtagEv('event', 'click_to_call'); }
+  conversion(ads && ads.call);
+  if (a.href.startsWith('tel:')) gtagEv('event', 'click_to_call');
   else gtagEv('event', 'contact', { method: a.dataset.msg });
 });
