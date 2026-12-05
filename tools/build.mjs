@@ -595,6 +595,7 @@ const contactsProse = () => `<ul>
           ${cfg.city ? `<li>Магазин: ${esc([cfg.street, cfg.city].filter(Boolean).join(', '))}</li>` : ''}
           ${cfg.hours ? `<li>Графік: ${esc(cfg.hours)}</li>` : ''}
         </ul>`;
+const bankBlock = () => cfg.bank ? `<h2>Реквізити для оплати на рахунок</h2><ul><li>Отримувач: ${esc(cfg.bank.receiver)}</li><li>Код отримувача: ${esc(cfg.bank.code)}</li><li>Рахунок (IBAN): ${esc(cfg.bank.iban)}</li><li>Банк: ${esc(cfg.bank.bankName)}</li></ul><p>Оплата без ПДВ. У призначенні платежу вкажіть модель генератора. Перед оплатою менеджер підтвердить замовлення й суму.</p>` : '';
 const prosePage = (path, h1, title, description, html) => writePage({
   path, title: `${title} | ${cfg.name}`, description,
   main: `<section class="pp"><div class="wrap">${crumbs('{{pre}}', [[null, h1]])}<div class="prose" style="margin-top:32px"><h1>${esc(h1)}</h1>${html}</div></div></section>`,
@@ -673,7 +674,7 @@ prosePage('kontakty', 'Контакти й реквізити', 'Контакт�
         <h2>Зв’язок</h2>
         ${contactsProse()}
         <h2>Реквізити</h2>
-        ${seller() || '<p>Реквізити надає менеджер під час оформлення замовлення.</p>'}`);
+        ${seller() || '<p>Реквізити надає менеджер під час оформлення замовлення.</p>'}${bankBlock()}`);
 
 prosePage('credits', 'Джерела фотографій', 'Джерела фотографій', 'Ліцензії фотографій, використаних на сайті.', `
         <p>Фотографії генераторів EDON надав постачальник. Фото в розділі доставки — з Wikimedia Commons за вільною ліцензією:</p>

@@ -14,8 +14,8 @@
   "city": "Тернопіль",
   "street": "вул. Бродівська, 14",
   "hours": "Пн–Нд, 08:00–20:00",
-  "legalName": "",
-  "legalCode": "",
+  "legalName": "ФОП Городиський Костянтин Віталійович",
+  "legalCode": "3959406032",
   "legalAddress": "",
   "payment": [
     "novat",
@@ -29,5 +29,11 @@
   "ga4Id": "",
   "googleSiteVerification": [],
   "bingSiteVerification": "",
-  "indexNowKey": "f70b32437d8a0111bbd8fff939855f87"
+  "indexNowKey": "f70b32437d8a0111bbd8fff939855f87",
+  "bank": {
+    "receiver": "ФОП Городиський Костянтин Віталійович",
+    "code": "3959406032",
+    "iban": "UA563052990000026009043307935",
+    "bankName": "АТ КБ \"ПРИВАТБАНК\""
+  }
 }
